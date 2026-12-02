@@ -61,6 +61,14 @@ class PreferenceManager(
         get() = getStringOrNull("spotifyPkceVerifier")
         set(value) = if (value == null) remove("spotifyPkceVerifier") else putString("spotifyPkceVerifier", value)
 
+    /* APP UPDATES (FlyerPlus): optional read-only GitHub token; the repo is public so it can stay blank */
+    var githubToken: String
+        get() = getStringOrNull("githubToken") ?: ""
+        set(value) = if (value.isBlank()) remove("githubToken") else putString("githubToken", value.trim())
+    var lastUpdateCheck: Long
+        get() = getLongOrNull("lastUpdateCheck") ?: 0L
+        set(value) = putLong("lastUpdateCheck", value)
+
     /* OFFSET FOR WHEN TO ASK FOR SUPPORT */
     val getDonationOffset: Int get() = (getIntOrNull(DONATION_INTERVAL) ?: 3).also {
         // Min. Donation Asking Interval is `3`

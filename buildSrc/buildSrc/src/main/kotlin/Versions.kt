@@ -28,7 +28,9 @@ object Versions {
     // App's Version (To be bumped at each update)
     const val versionName = "3.6.4"
 
-    const val versionCode = 32
+    // FlyerPlus: GitHub Actions run number = build number = versionCode, so the app's
+    // Settings → App updates can tell which published "build-N" release is newer.
+    val versionCode: Int = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
 
     // Android
     const val minSdkVersion = 21

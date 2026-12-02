@@ -169,15 +169,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun initialise() {
-        val isGithubRelease = checkAppSignature(this)
-        /*
-        * Only Send an `Update Notification` on Github Release Builds
-        * and Track Downloads for all other releases like F-Droid,
-        * for `Github Downloads` we will track Downloads using : https://tooomm.github.io/github-release-stats/?username=Shabinder&repository=SpotiFlyer
-        * */
-        if (isGithubRelease) {
-            checkIfLatestVersion()
-        }
+        // FlyerPlus: check our own GitHub Releases for a newer build (at most twice a day).
+        SelfUpdate.checkOnLaunch(this)
         // TODO Track Download Event
         handleIntentFromExternalActivity()
 
@@ -338,6 +331,10 @@ class MainActivity : ComponentActivity() {
                     override fun openPlatform(packageID: String, platformLink: String) {
                         if (packageID == com.shabinder.common.models.spotify.SPOTIFY_LOGIN_ACTION) {
                             SpotifyLogin.start(this@MainActivity)
+                            return
+                        }
+                        if (packageID == APP_UPDATE_ACTION) {
+                            SelfUpdate.checkNow(this@MainActivity, platformLink)
                             return
                         }
                         val manager: PackageManager = applicationContext.packageManager

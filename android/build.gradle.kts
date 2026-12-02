@@ -54,7 +54,7 @@ android {
         minSdk = Versions.minSdkVersion
         targetSdk = Versions.targetSdkVersion
         versionCode = Versions.versionCode
-        versionName = Versions.versionName
+        versionName = "${Versions.versionName}-build.${Versions.versionCode}"
         ndkVersion = "21.4.7075529"
     }
     buildTypes {

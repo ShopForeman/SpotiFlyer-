@@ -41,6 +41,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:name=".App"
@@ -88,6 +89,17 @@
         </activity>
 
         <service android:name=".service.ForegroundService"/>
+
+        <!-- Shares a downloaded FlyerPlus update with Android's installer. -->
+        <provider
+            android:name=".utils.UpdateFileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
         <service android:name="org.openudid.OpenUDID_service"
             tools:ignore="ExportedService,IntentFilterExportedReceiver">
             <intent-filter>

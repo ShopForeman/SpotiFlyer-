@@ -32,6 +32,9 @@ class App : Application(), KoinComponent {
 
     override fun onCreate() {
         super.onCreate()
+        com.shabinder.common.models.AppUpdateInfo.supported = true
+        com.shabinder.common.models.AppUpdateInfo.installedBuild =
+            com.shabinder.spotiflyer.utils.SelfUpdate.installedBuild(this)
 
         val loggingEnabled = true
         // KOIN - DI

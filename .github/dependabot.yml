@@ -1,14 +1,8 @@
 version: 2
 updates:
+  # Keep the build workflow's actions current. Gradle/Kotlin bumps are left off on purpose:
+  # this 2021-era Kotlin Multiplatform build only works on its pinned Gradle 7.3 toolchain.
   - package-ecosystem: "github-actions"
     directory: "/.github/workflows"
     schedule:
-      interval: "daily"
-  - package-ecosystem: "gradle"
-    directory: "/"
-    schedule:
-      interval: "daily"
-  - package-ecosystem: "terraform"
-    directory: "/infra"
-    schedule:
-      interval: "daily"
+      interval: "weekly"

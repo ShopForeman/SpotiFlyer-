@@ -9,20 +9,23 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    env:
-      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 11
-      - name: Signing config (only if KEYSTORE secrets are set)
-        if: ${{ env.KEYSTORE_B64 != '' }}
+      # Every build is signed with the same FlyerPlus key (stored as repo secrets), so each new
+      # build installs over the last one from Settings → App updates without losing anything.
+      - name: Signing config
         env:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::KEYSTORE_B64 / KEYSTORE_PASSWORD secrets are missing; refusing to publish an unsigned APK."
+            exit 1
+          fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           printf 'storeFileDir=%s\nstorePassword=%s\nkeyAlias=flyerplus\nkeyPassword=%s\n' \
             "$RUNNER_TEMP/release.jks" "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" >> local.properties
@@ -32,7 +35,12 @@ jobs:
         run: ./gradlew --no-daemon --stacktrace :android:assembleRelease
       - name: Rename APK
         run: mv android/build/outputs/apk/release/*.apk FlyerPlus.apk
+      # Tag build-N = versionCode N (the Actions run number); the app picks the highest one.
       - name: Publish to release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "build-${{ github.run_number }}" FlyerPlus.apk -t "FlyerPlus build ${{ github.run_number }}" -n "Built from ${{ github.sha }}"
+        run: |
+          gh release create "build-${{ github.run_number }}" FlyerPlus.apk \
+            --title "FlyerPlus build ${{ github.run_number }}" \
+            --notes "Built from ${{ github.sha }}. Install from FlyerPlus → Settings → App updates, or tap FlyerPlus.apk on your phone." \
+            --latest

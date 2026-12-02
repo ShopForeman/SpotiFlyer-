@@ -29,6 +29,7 @@ import androidx.compose.material.TextButton
 import androidx.compose.material.TextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.ManageAccounts
 import androidx.compose.material.icons.rounded.MusicNote
@@ -49,6 +50,8 @@ import androidx.compose.ui.unit.sp
 import com.arkivanov.decompose.extensions.compose.jetbrains.subscribeAsState
 import com.shabinder.common.models.Actions
 import com.shabinder.common.models.AudioQuality
+import com.shabinder.common.models.APP_UPDATE_ACTION
+import com.shabinder.common.models.AppUpdateInfo
 import com.shabinder.common.models.spotify.SpotifyCredentials
 import com.shabinder.common.models.spotify.SPOTIFY_LOGIN_ACTION
 import com.shabinder.common.models.spotify.SPOTIFY_REDIRECT_URI
@@ -261,6 +264,11 @@ fun SpotiFlyerPreferenceContent(component: SpotiFlyerPreference) {
                     }
                 }
 
+                if (AppUpdateInfo.supported) {
+                    Spacer(Modifier.padding(top = 4.dp))
+                    AppUpdatesRow()
+                }
+
                 Spacer(Modifier.padding(top = 4.dp))
 
                 Row(
@@ -298,6 +306,46 @@ fun SpotiFlyerPreferenceContent(component: SpotiFlyerPreference) {
             }
         }
         Spacer(modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+@Composable
+private fun AppUpdatesRow() {
+    SettingsRow(
+        icon = rememberVectorPainter(Icons.Rounded.SystemUpdate),
+        title = "App updates",
+        value = "Installed: build ${AppUpdateInfo.installedBuild} · tap to check"
+    ) { _ ->
+        var token by remember { mutableStateOf(PreferenceManager.instance.githubToken) }
+        Spacer(Modifier.padding(top = 8.dp))
+        TextField(
+            value = token,
+            onValueChange = {
+                token = it.trim()
+                PreferenceManager.instance.githubToken = token
+            },
+            label = { Text("GitHub token (read-only, optional)") },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.padding(vertical = 4.dp))
+        Text(
+            "New builds are published on GitHub. FlyerPlus also checks by itself twice a day. " +
+                "A token is only needed if the project is ever made private.",
+            style = SpotiFlyerTypography.caption
+        )
+        Spacer(Modifier.padding(vertical = 4.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            TextButton(
+                onClick = { Actions.instance.openPlatform(APP_UPDATE_ACTION, token) },
+                Modifier.padding(bottom = 8.dp, start = 8.dp, end = 8.dp).wrapContentWidth()
+                    .background(colorPrimary, shape = SpotiFlyerShapes.medium)
+                    .padding(horizontal = 4.dp),
+                shape = SpotiFlyerShapes.small
+            ) {
+                Text("Check for updates", color = Color.Black, fontSize = 16.sp, textAlign = TextAlign.Center)
+            }
+        }
     }
 }
 
